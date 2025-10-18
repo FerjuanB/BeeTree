@@ -1,0 +1,38 @@
+import { Request, Response } from "express";
+import { validationResult } from "express-validator";
+import slug from "slug";
+import User from "../models/User";
+import { hashPassword } from "../utils/auth";
+
+export const createUser = async (req: Request, res: Response) => {
+  
+    let errors = validationResult(req);
+
+    console.log(errors)
+  if(!errors.isEmpty()) {
+    return res.status(400).json({errors :errors.array()})
+  }  
+
+  const { email, password } = req.body;
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    return res
+      .status(409)
+      .send(`Email ${req.body.email} is already registered`);
+  }
+
+  const handle = slug(req.body.handle, "");
+
+  const existingHandle = await User.findOne({ handle });
+  if (existingHandle) {
+    return res.status(409).send(`Username ${req.body.handle} isn't available`);
+  }
+
+  const user = new User(req.body);
+  user.password = await hashPassword(password);
+  user.handle = handle;
+
+  await user.save();
+  res.status(201).send(`User ${user.name} successfully saved in database`);
+};
