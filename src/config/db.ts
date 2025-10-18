@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
-import colors from 'colors'
-import User from "../models/User";
+import colors from 'colors';
 
 
 export async function connectDB(){
