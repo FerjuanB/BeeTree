@@ -1,17 +1,16 @@
 import { Request, Response } from "express";
-import { validationResult } from "express-validator";
+import { check, validationResult } from "express-validator";
 import slug from "slug";
 import User from "../models/User";
-import { hashPassword } from "../utils/auth";
+import { checkValidPassword, hashPassword } from "../utils/auth";
 
 export const createUser = async (req: Request, res: Response) => {
-  
-    let errors = validationResult(req);
+  let errors = validationResult(req);
 
-    console.log(errors)
-  if(!errors.isEmpty()) {
-    return res.status(400).json({errors :errors.array()})
-  }  
+  console.log(errors);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
 
   const { email, password } = req.body;
 
@@ -35,4 +34,31 @@ export const createUser = async (req: Request, res: Response) => {
 
   await user.save();
   res.status(201).send(`User ${user.name} successfully saved in database`);
+};
+
+export const login = async (req: Request, res: Response) => {
+  let errors = validationResult(req);
+
+  console.log(errors);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { email, password } = req.body;
+
+  //check if user exists in DB
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res
+      .status(404)
+      .send(`Email ${req.body.email} isn't registered`);
+  }
+
+  //CHeck if password is correct
+ const checkCredentials = await checkValidPassword(password, user.password)
+if (!checkCredentials){
+  return res.status(401).send('Wrong password')
+}
+
+res.send('Login authorized')
 };

@@ -5,6 +5,6 @@ const PORT = process.env.PORT;
 server.listen(PORT, () => {
   console.log(
     colors.bgBlue.italic("Server working on Port:"),
-    colors.bgWhite.blue.bold.italic(PORT)
+    colors.bgGreen.white.bold(PORT)
   );
 });
