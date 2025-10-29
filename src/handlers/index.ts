@@ -3,6 +3,7 @@ import { check, validationResult } from "express-validator";
 import slug from "slug";
 import User from "../models/User";
 import { checkValidPassword, hashPassword } from "../utils/auth";
+import { generateJWT } from "../utils/jwt";
 
 export const createUser = async (req: Request, res: Response) => {
   let errors = validationResult(req);
@@ -59,6 +60,7 @@ export const login = async (req: Request, res: Response) => {
 if (!checkCredentials){
   return res.status(401).send('Wrong password')
 }
+const token = generateJWT({id:user._id})
 
-res.send('Login authorized')
+res.status(200).send(token)
 };
