@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { check, validationResult } from "express-validator";
+import { validationResult } from "express-validator";
 import slug from "slug";
 import User from "../models/User";
 import { checkValidPassword, hashPassword } from "../utils/auth";
@@ -50,17 +50,19 @@ export const login = async (req: Request, res: Response) => {
   //check if user exists in DB
   const user = await User.findOne({ email });
   if (!user) {
-    return res
-      .status(404)
-      .send(`Email ${req.body.email} isn't registered`);
+    return res.status(404).send(`Email ${req.body.email} isn't registered`);
   }
 
   //CHeck if password is correct
- const checkCredentials = await checkValidPassword(password, user.password)
-if (!checkCredentials){
-  return res.status(401).send('Wrong password')
-}
-const token = generateJWT({id:user._id})
+  const checkCredentials = await checkValidPassword(password, user.password);
+  if (!checkCredentials) {
+    return res.status(401).send("Wrong password");
+  }
+  const token = generateJWT({ id: user._id });
 
-res.status(200).send(token)
+  res.status(200).send(token);
+};
+
+export const getUserFromDB = async (req: Request, res: Response) => {
+  res.json(req.user)
 };
